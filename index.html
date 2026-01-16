@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English 5 Speaking</title>
+
+<style>
+body{
+ font-family:"Comic Sans MS",Arial;
+ background:linear-gradient(135deg,#cfe9ff,#e3f2fd);
+ margin:0;padding:16px
+}
+.container{
+ max-width:1100px;margin:auto;
+ background:#fff;padding:22px;
+ border-radius:28px;
+ box-shadow:0 16px 40px rgba(0,0,0,.25)
+}
+h1{text-align:center;color:#0d47a1}
+.card{
+ background:#f5fbff;padding:16px;
+ margin-top:14px;border-radius:22px
+}
+input,select,textarea{
+ width:100%;padding:12px;
+ border-radius:14px;
+ border:2px solid #90caf9;margin-top:6px
+}
+button{
+ width:100%;padding:14px;
+ margin-top:10px;background:#1565c0;
+ color:#fff;border:none;border-radius:22px;
+ font-size:16px
+}
+.error{
+ background:#ffebee;color:#c62828;
+ padding:6px 10px;border-radius:14px;
+ margin:4px;display:inline-block;
+ cursor:pointer;font-weight:bold
+}
+.good{color:#2e7d32;font-weight:bold}
+.star{font-size:32px;text-align:center;margin-top:8px}
+.progress{font-size:14px;margin-top:6px;color:#0d47a1}
+
+.certificate{
+ margin-top:20px;
+ border:8px solid #fbc02d;
+ border-radius:26px;padding:20px;
+ text-align:center;
+ background:linear-gradient(#fffde7,#fff9c4)
+}
+.cert-title{
+ font-size:30px;color:#d84315;font-weight:bold
+}
+.cert-name{
+ font-size:26px;color:#0d47a1;margin:10px 0
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🎤 English 5 Speaking Practice</h1>
+
+<div class="card">
+<input id="studentName" placeholder="Student name">
+<input id="studentClass" placeholder="Class (5/1)">
+</div>
+
+<div class="card">
+<select id="mode">
+ <option value="unit">Speaking by Unit</option>
+ <option value="free">Free Speaking</option>
+</select>
+
+<select id="unit"></select>
+<p id="sample"></p>
+<button onclick="speak(sample.innerText)">🔊 Listen model</button>
+</div>
+
+<div class="card">
+<textarea id="studentText" rows="3"
+ placeholder="Press microphone and speak..."></textarea>
+<button onclick="start()">🎙 Start speaking</button>
+</div>
+
+<div class="card">
+<h3>📝 Your mistakes (click to listen)</h3>
+<div id="fb"></div>
+<div id="stars" class="star"></div>
+<div id="progress" class="progress"></div>
+</div>
+
+<div id="cert"></div>
+
+<audio id="clap" src="https://www.soundjay.com/human/applause-8.mp3"></audio>
+
+</div>
+
+<script>
+function speak(t){
+ let u=new SpeechSynthesisUtterance(t);
+ u.lang="en-GB";u.rate=0.8;u.pitch=1.1;
+ speechSynthesis.speak(u);
+}
+
+/* ===== 20 UNITS – GỘP ĐỦ 2 LESSON ===== */
+const units={
+1:{text:"Hello. My name is Hoang. I’m in Class 5. I live in the countryside. I like football. My favourite food is chicken.",
+ keys:["name","class","live","countryside","football","chicken"]},
+2:{text:"I get up early. I have breakfast and go to school. I study English and Maths every day.",
+ keys:["get","up","breakfast","school","english","maths"]},
+3:{text:"I have English on Monday and Tuesday. I like it because it is interesting.",
+ keys:["english","monday","tuesday","because","interesting"]},
+4:{text:"In my free time, I play badminton and watch cartoons.",
+ keys:["free","time","play","badminton","watch","cartoons"]},
+5:{text:"I would like to be a teacher because I would like to teach children.",
+ keys:["would","like","teacher","teach","children"]},
+6:{text:"Go past the library. Turn left. The computer room is on the second floor.",
+ keys:["go","past","library","turn","left","computer","room","second","floor"]},
+7:{text:"My favourite food is noodles. I like milk and fruit.",
+ keys:["favourite","food","noodles","milk","fruit"]},
+8:{text:"Yesterday, I went to the zoo. I saw monkeys and elephants.",
+ keys:["yesterday","went","zoo","saw","monkeys","elephants"]},
+9:{text:"I will visit my grandparents this weekend.",
+ keys:["will","visit","grandparents","weekend"]},
+10:{text:"I am reading a comic book. It is very funny.",
+ keys:["reading","comic","book","funny"]},
+11:{text:"The weather is sunny today. I wear a T-shirt.",
+ keys:["weather","sunny","wear","t-shirt"]},
+12:{text:"My house is big. There is a living room and a kitchen.",
+ keys:["house","big","living","room","kitchen"]},
+13:{text:"I have a headache. I should take a rest.",
+ keys:["headache","should","rest"]},
+14:{text:"I want to buy a blue dress at the market.",
+ keys:["buy","blue","dress","market"]},
+15:{text:"My favourite animal is a dog because it is friendly.",
+ keys:["animal","dog","because","friendly"]},
+16:{text:"We had a school trip last month.",
+ keys:["school","trip","last","month"]},
+17:{text:"I usually help my parents at home.",
+ keys:["usually","help","parents","home"]},
+18:{text:"I like watching cartoons in my free time.",
+ keys:["watching","cartoons","free","time"]},
+19:{text:"I am going to be an engineer in the future.",
+ keys:["going","engineer","future"]},
+20:{text:"English helps me communicate with people around the world.",
+ keys:["english","helps","communicate","people","world"]}
+};
+
+/* LOAD UNIT */
+const unitSel=document.getElementById("unit");
+Object.keys(units).forEach(u=>{
+ unitSel.innerHTML+=`<option value="${u}">Unit ${u}</option>`;
+});
+unitSel.onchange=()=>sample.innerText=units[unitSel.value].text;
+unitSel.onchange();
+
+/* SPEECH */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const r=new SR();r.lang="en-GB";
+function start(){r.start();}
+
+r.onresult=e=>{
+ let said=e.results[0][0].transcript.toLowerCase();
+ studentText.value=said;
+ fb.innerHTML="";
+ let errors=[];
+ let keys=units[unitSel.value].keys;
+ let correct=0;
+
+ keys.forEach(w=>{
+  if(said.includes(w)) correct++;
+  else errors.push(w);
+ });
+
+ if(errors.length==0){
+  fb.innerHTML="<span class='good'>Excellent! No mistakes 🎉</span>";
+ }else{
+  errors.forEach(w=>{
+   fb.innerHTML+=`<span class="error" onclick="speak('${w}')">🔊 ${w}</span>`;
+  });
+ }
+
+ let percent=Math.round(correct/keys.length*100);
+ let star=percent>=95?5:percent>=80?4:percent>=65?3:percent>=45?2:1;
+ stars.innerText="⭐".repeat(star);
+
+ save(percent,star);
+ showCert(star);
+ clap.play();
+};
+
+/* SAVE + PROGRESS */
+function save(p,s){
+ let d=JSON.parse(localStorage.getItem("sp")||"[]");
+ d.push({p,s,date:new Date().toLocaleDateString()});
+ localStorage.setItem("sp",JSON.stringify(d));
+ let msg="";
+ if(d.length>1){
+  let diff=p-d[d.length-2].p;
+  msg="Progress: "+(diff>0?"⬆ +":"⬇ ")+diff+"%";
+ }
+ progress.innerText="Score: "+p+"%  "+msg;
+}
+
+/* CERT AUTO SHOW */
+function showCert(star){
+ cert.innerHTML=`
+ <div class="certificate">
+ <div class="cert-title">CERTIFICATE OF COMPLETION</div>
+ <p>This certificate is awarded to</p>
+ <div class="cert-name">${studentName.value}</div>
+ <p>for English Speaking Practice</p>
+ <div class="star">${"⭐".repeat(star)}</div>
+ <p><b>By Mrs Tran Thi Kim Yen and Mrs Pham Thi Ngoc Bich</b></p>
+ </div>`;
+}
+</script>
+
+</body>
+</html>
